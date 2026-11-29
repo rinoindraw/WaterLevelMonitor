@@ -12,6 +12,7 @@ import { UseHistoryPages } from "../../hooks/History/UseHistoryPages"; // [NEW]
 import type { ConnectionState } from "../../hooks/Sensor/UseSensorRealtime";
 import { UseSensorStore } from "../../stores/Sensor/SensorStore";
 import {
+  HISTORY_CHART_PAGE_SIZE, // [NEW]
   HISTORY_LABEL,
   HISTORY_PAGE_SIZE,
   SENSORS,
@@ -45,7 +46,7 @@ const Dashboard = ({ connection }: DashboardProps) => {
     rawRange.start,
     rawRange.end,
     "raw",
-    HISTORY_PAGE_SIZE,
+    HISTORY_CHART_PAGE_SIZE, // [CHANGED]
   );
 
   const [averagePeriod, setAveragePeriod] = useState<HistoryPeriod>("day");

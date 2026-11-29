@@ -67,22 +67,22 @@ export const HISTORY_LABEL =
 // Pada interval 30 detik, 1000 titik ≈ 8,3 jam. Makin besar makin sedikit
 // klik "Muat data lebih lama", tapi makin berat tiap unduhan.
 export const HISTORY_PAGE_SIZE = 250;
+// [NEW] Grafik "Riwayat Data": titik per sensor per halaman.
+export const HISTORY_CHART_PAGE_SIZE = 100;
 // Jumlah titik MENTAH per sensor yang ditarik tiap kali, untuk tab rata-rata.
 // Satu bucket butuh banyak titik (jam ≈ 120, hari ≈ 2.880, bulan ≈ 86.000 pada
 // interval 30 detik); bucket di tepi data yang belum lengkap disembunyikan,
 // jadi tarikan harus cukup besar supaya ada bucket penuh yang tampil.
 export const AGGREGATE_FETCH_SIZE: Record<"day" | "month" | "year", number> = {
-  day: 1000,
-  month: 5000,
+  day: 5000,
+  month: 30000,
   year: 20000,
 };
 // [NEW] Jumlah baris (satu baris = satu waktu pembacaan, memuat ketiga sensor)
 // per halaman di tabel riwayat.
 export const HISTORY_TABLE_PAGE_SIZE = 20;
-// Batas titik per sensor di PDF tabel Data (yang terbaru dalam rentang filter).
-// PDF dengan puluhan ribu baris berat dan lambat; data lengkap lewat CSV. Tabel
-// rata-rata tidak dibatasi (jumlah barisnya kecil).
-export const HISTORY_PDF_MAX_POINTS = 1500;
+// [NEW] Tabel rata-rata: 10 baris (10 jam / hari / bulan) per halaman.
+export const HISTORY_AVERAGE_PAGE_SIZE = 10;
 // [NEW] Jumlah titik per sensor yang ditarik dari /history tiap kali tabel
 // kehabisan baris. Ditampilkan tetap HISTORY_TABLE_PAGE_SIZE baris per halaman;
 // angka ini hanya menentukan seberapa sering tabel harus mengunduh lagi.

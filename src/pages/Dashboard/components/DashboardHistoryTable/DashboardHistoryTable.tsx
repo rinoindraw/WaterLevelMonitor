@@ -12,7 +12,6 @@ import {
 import { downloadHistoryPdf } from "../../../../helpers/History/HistoryPdf";
 import {
   formatBucketTime,
-  getRecentBucketsStart,
   ALL_TIME_RANGE,
   getDateRange,
   type HistoryPeriod,
@@ -21,9 +20,9 @@ import { UseThresholdStore } from "../../../../stores/Settings/ThresholdStore";
 import { HistoryService } from "../../../../services/History/HistoryService";
 import { UseHistoryPages } from "../../../../hooks/History/UseHistoryPages";
 import {
+  HISTORY_AVERAGE_PAGE_SIZE,
   HISTORY_LABEL,
   HISTORY_NODE,
-  HISTORY_PDF_MAX_POINTS,
   HISTORY_TABLE_FETCH_SIZE,
   HISTORY_TABLE_PAGE_SIZE,
   SENSORS,
@@ -31,10 +30,10 @@ import {
 } from "../../../../utils/constants/MonitorConstants";
 import styles from "./DashboardHistoryTable.module.scss";
 
-// Dua tabel, masing-masing dengan filter sendiri (sama seperti dua grafiknya):
-// "data" = pembacaan Raw dengan filter dari–sampai tanggal; "average" = tab
-// Harian/Bulanan/Tahunan, dari yang terbaru tanpa filter tanggal. Pembagian
-// halaman ada di UseHistoryPages, dipakai bersama grafik.
+// Dua tabel: "data" = pembacaan Raw dengan filter dari–sampai tanggal;
+// "average" = tab Harian/Bulanan/Tahunan. Unduhan menanyakan rentang tanggalnya
+// sendiri lewat popup. Pembagian halaman ada di UseHistoryPages, dipakai
+// bersama grafik.
 const AVERAGE_PERIODS: HistoryPeriod[] = ["day", "month", "year"];
 
 interface DashboardHistoryTableProps {
@@ -50,12 +49,15 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
     () => (kind === "data" ? getDateRange(from, to) : ALL_TIME_RANGE),
     [kind, from, to],
   );
+  const pageSize =
+    kind === "data" ? HISTORY_TABLE_PAGE_SIZE : HISTORY_AVERAGE_PAGE_SIZE;
   const table = UseHistoryPages(
     start,
     end,
     period,
-    HISTORY_TABLE_PAGE_SIZE,
-    HISTORY_TABLE_FETCH_SIZE,
+    pageSize,
+    // Rata-rata memakai AGGREGATE_FETCH_SIZE (satu baris butuh banyak titik)
+    kind === "data" ? HISTORY_TABLE_FETCH_SIZE : undefined,
   );
   const periodOption = HISTORY_PERIOD_OPTIONS.find(
     (item) => item.value === period,
@@ -65,54 +67,46 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
   const dangerCm = UseThresholdStore((state) => state.dangerCm);
 
   // Unduh CSV/PDF: menarik data sesuai filter (bukan hanya halaman yang
-  // tampil), lalu dihitung rata-ratanya kalau tab rata-rata. CSV memuat seluruh
-  // rentang; PDF tabel Data dibatasi HISTORY_PDF_MAX_POINTS titik terbaru.
+  // tampil), lalu dihitung rata-ratanya kalau tab rata-rata. CSV dan PDF memuat
+  // seluruh rentang.
   const [downloading, setDownloading] = useState<"csv" | "pdf" | null>(null);
   const [isDownloadFailed, setIsDownloadFailed] = useState(false);
-  const handleDownload = async (format: "csv" | "pdf") => {
+  const [isDownloadEmpty, setIsDownloadEmpty] = useState(false);
+  // Popup rentang tanggal unduhan; null = tertutup
+  const [dialog, setDialog] = useState<{
+    format: "csv" | "pdf";
+    from: string | null;
+    to: string | null;
+  } | null>(null);
+  const handleDownload = async (
+    format: "csv" | "pdf",
+    from: string | null,
+    to: string | null,
+  ) => {
+    const { start, end } = getDateRange(from, to);
+    setDialog(null);
+    setIsDownloadEmpty(false);
     setDownloading(format);
     setIsDownloadFailed(false);
     try {
-      // CSV selalu lengkap. PDF dibatasi HISTORY_PDF_MAX_POINTS: tabel Data =
-      // titik terbaru per sensor; tabel rata-rata = bucket terbaru, jendelanya
-      // dihitung dari data terbaru (bukan dari sekarang) supaya tetap terisi
-      // walau alat sudah lama mati.
-      const isPdf = format === "pdf";
-      let fetchStart = start;
-      if (isPdf && kind === "average" && period !== "raw") {
-        const newest = await Promise.all(
-          SENSORS.map((sensor) =>
-            HistoryService.fetchPage(sensor.id, start, end, 1),
-          ),
-        );
-        const newestTime = Math.max(0, ...newest.flat().map((p) => p.time));
-        if (newestTime > 0) {
-          fetchStart = Math.max(
-            start,
-            getRecentBucketsStart(newestTime, period, HISTORY_PDF_MAX_POINTS),
-          );
-        }
-      }
       const entries = await Promise.all(
-        SENSORS.map(async (sensor) => {
-          const points =
-            isPdf && kind === "data"
-              ? await HistoryService.fetchPage(
-                  sensor.id,
-                  start,
-                  end,
-                  HISTORY_PDF_MAX_POINTS,
-                )
-              : await HistoryService.fetchAll(sensor.id, fetchStart, end);
-          return [sensor.id, points] as const;
-        }),
+        SENSORS.map(
+          async (sensor) =>
+            [
+              sensor.id,
+              await HistoryService.fetchAll(sensor.id, start, end),
+            ] as const,
+        ),
       );
       const pointsBySensor = Object.fromEntries(entries) as Record<
         SensorId,
         Awaited<ReturnType<typeof HistoryService.fetchAll>>
       >;
-      const scope =
-        kind === "data" ? `${from ?? "awal"}_${to ?? "terbaru"}` : "semua";
+      if (entries.every(([, points]) => points.length === 0)) {
+        setIsDownloadEmpty(true);
+        return;
+      }
+      const scope = `${from ?? "awal"}_${to ?? "terbaru"}`;
       const filename = `${HISTORY_NODE === "history" ? "riwayat" : "riwayat-simulasi"}-${period}-${scope}.${format}`;
 
       if (format === "csv") {
@@ -128,12 +122,11 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
           subtitle:
             kind === "data"
               ? `Pembacaan apa adanya · ${from ?? "awal"} s/d ${to ?? "terbaru"}`
-              : periodOption.tableDescription,
+              : `${periodOption.tableDescription} ${from ?? "awal"} s/d ${to ?? "terbaru"}`,
           period,
           pointsBySensor,
           alertCm,
           dangerCm,
-          note: `Dibatasi maksimal ${HISTORY_PDF_MAX_POINTS.toLocaleString("id-ID")} ${kind === "data" ? "titik terbaru per sensor" : "baris terbaru"}; data lengkap tersedia lewat Unduh CSV.`,
         });
       }
     } catch {
@@ -152,19 +145,20 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
             {HISTORY_LABEL}
           </h2>
           <p className={styles.subtitle}>
-            {periodOption.tableDescription} Maksimal {HISTORY_TABLE_PAGE_SIZE}{" "}
+            {periodOption.tableDescription} Maksimal {pageSize}{" "}
             baris per halaman.
           </p>
         </div>
 
         <div className={styles.filters}>
-          {kind === "average" ? (
+          {kind === "average" && (
             <HistoryFilter
               period={averagePeriod}
               periods={AVERAGE_PERIODS}
               onPeriodChange={setAveragePeriod}
             />
-          ) : (
+          )}
+          {kind === "data" && (
             <HistoryDateRange
               from={from}
               to={to}
@@ -197,7 +191,7 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
               <tr key={row.time}>
                 {/* Nomor berlanjut antar halaman: halaman 2 mulai dari 21 */}
                 <td className={styles.numberCell}>
-                  {(table.pageNumber - 1) * HISTORY_TABLE_PAGE_SIZE +
+                  {(table.pageNumber - 1) * pageSize +
                     rowIndex +
                     1}
                 </td>
@@ -257,24 +251,25 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
             table.pageRows.length > 0 &&
             "Sebagian data gagal dimuat. "}
           {isDownloadFailed && "Data gagal diunduh, coba lagi."}
+          {isDownloadEmpty && "Tidak ada data pada rentang tanggal itu."}
         </p>
 
         <div className={styles.pager}>
           <button
             type="button"
             className={styles.pagerButton}
-            disabled={downloading !== null || table.pageRows.length === 0}
-            title="Unduh seluruh data sesuai filter dalam format CSV"
-            onClick={() => void handleDownload("csv")}
+            disabled={downloading !== null}
+            title="Unduh data dalam format CSV"
+            onClick={() => setDialog({ format: "csv", from, to })}
           >
             {downloading === "csv" ? "Mengunduh…" : "Unduh CSV"}
           </button>
           <button
             type="button"
             className={styles.pagerButton}
-            disabled={downloading !== null || table.pageRows.length === 0}
-            title="Unduh laporan PDF (grafik + tabel) sesuai filter"
-            onClick={() => void handleDownload("pdf")}
+            disabled={downloading !== null}
+            title="Unduh laporan PDF (grafik + tabel)"
+            onClick={() => setDialog({ format: "pdf", from, to })}
           >
             {downloading === "pdf" ? "Membuat PDF…" : "Unduh PDF"}
           </button>
@@ -308,6 +303,49 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
           )}
         </div>
       </footer>
+
+      {dialog && (
+        <dialog
+          className={styles.downloadDialog}
+          ref={(element) => {
+            if (element && !element.open) element.showModal();
+          }}
+          onClose={() => setDialog(null)}
+          aria-label="Pilih tanggal unduhan"
+        >
+          <h3 className={styles.dialogTitle}>
+            Unduh {dialog.format.toUpperCase()}
+          </h3>
+          <HistoryDateRange
+            from={dialog.from}
+            to={dialog.to}
+            onChange={(nextFrom, nextTo) =>
+              setDialog({ ...dialog, from: nextFrom, to: nextTo })
+            }
+          />
+          <p className={styles.dialogNote}>
+            Kosongkan tanggal untuk mengunduh seluruh riwayat.
+          </p>
+          <div className={styles.pager}>
+            <button
+              type="button"
+              className={styles.pagerButton}
+              onClick={() => setDialog(null)}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              className={styles.pagerButton}
+              onClick={() =>
+                void handleDownload(dialog.format, dialog.from, dialog.to)
+              }
+            >
+              Unduh
+            </button>
+          </div>
+        </dialog>
+      )}
     </section>
   );
 };

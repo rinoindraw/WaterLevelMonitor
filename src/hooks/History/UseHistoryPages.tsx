@@ -104,7 +104,13 @@ export const UseHistoryPages = (
   const pageKey = `${period}-${start}-${end}-${pageSize}`;
   const [pageState, setPageState] = useState({ key: pageKey, index: 0 });
   const requestedIndex = pageState.key === pageKey ? pageState.index : 0;
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  // [CHANGED] Selama masih ada data lebih lama, halaman yang belum penuh tidak
+  // dihitung: ia baru tampil setelah terisi, jadi isinya tidak bertambah di
+  // tempat saat tombol "lebih lama" diklik.
+  const pageCount = Math.max(
+    1,
+    (history.hasMore ? Math.floor : Math.ceil)(rows.length / pageSize),
+  );
   const pageIndex = Math.min(requestedIndex, pageCount - 1);
   const pageRows = useMemo(
     () => rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),

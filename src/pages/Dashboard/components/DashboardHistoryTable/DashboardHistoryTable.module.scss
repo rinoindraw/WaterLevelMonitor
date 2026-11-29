@@ -123,6 +123,78 @@
     }
   }
 
+  .downloadDialog {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    padding: 20px;
+    background: $surface-color;
+    border: 1px solid $soft-gray-darker-alt;
+    border-radius: 12px;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 50%);
+    }
+
+    .dialogTitle {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      color: $gray-label-color;
+      text-transform: capitalize;
+    }
+
+    .dialogNote {
+      margin: 10px 0 16px;
+      font-size: 11.5px;
+      font-style: italic;
+      color: $soft-gray-darker;
+    }
+
+    .pager {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  }
+
+  // Tombol dipakai footer tabel dan popup unduh
+  .pagerButton {
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    color: $primary-color-alt-two;
+    text-transform: capitalize;
+    background: none;
+    border: 1px solid $primary-color-alt-two;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $white-color;
+      background: $primary-color-alt-two;
+    }
+
+    &.iconButton {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 7px 9px;
+      font-size: 18px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary-color-alt-three;
+      outline-offset: 2px;
+    }
+  }
+
   .cardFooter {
     display: flex;
     align-items: center;
@@ -140,43 +212,6 @@
       display: flex;
       flex-wrap: wrap; // empat tombol (CSV, PDF, dua panah) bisa tidak muat di ponsel
       gap: 8px;
-
-      .pagerButton {
-        padding: 7px 14px;
-        font-size: 13px;
-        font-weight: 500;
-        font-family: inherit;
-        color: $primary-color-alt-two;
-        text-transform: capitalize;
-        background: none;
-        border: 1px solid $primary-color-alt-two;
-        border-radius: 8px;
-        cursor: pointer;
-
-        &:hover:not(:disabled) {
-          color: $white-color;
-          background: $primary-color-alt-two;
-        }
-
-        &.iconButton {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-width: 38px;
-          padding: 7px 9px;
-          font-size: 18px;
-        }
-
-        &:disabled {
-          cursor: default;
-          opacity: 0.4;
-        }
-
-        &:focus-visible {
-          outline: 2px solid $primary-color-alt-three;
-          outline-offset: 2px;
-        }
-      }
     }
   }
 
@@ -222,14 +257,28 @@
         color: $dark-text-muted;
       }
 
-      .pager .pagerButton {
-        color: $primary-color-alt-four;
-        border-color: $primary-color-alt-four;
+    }
 
-        &:hover:not(:disabled) {
-          color: $dark-color-one;
-          background: $primary-color-alt-four;
-        }
+    .pagerButton {
+      color: $primary-color-alt-four;
+      border-color: $primary-color-alt-four;
+
+      &:hover:not(:disabled) {
+        color: $dark-color-one;
+        background: $primary-color-alt-four;
+      }
+    }
+
+    .downloadDialog {
+      background: $dark-color-one;
+      border-color: $dark-border;
+
+      .dialogTitle {
+        color: $dark-text;
+      }
+
+      .dialogNote {
+        color: $dark-text-muted;
       }
     }
   }

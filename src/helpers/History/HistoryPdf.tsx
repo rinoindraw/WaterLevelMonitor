@@ -13,8 +13,6 @@ interface HistoryPdfOptions {
   pointsBySensor: PointsBySensor;
   alertCm: number;
   dangerCm: number;
-  // Diisi kalau data dipotong (mis. hanya N titik terbaru) — dicetak di PDF
-  note?: string;
 }
 
 const CHART_WIDTH_PX = 1100;
@@ -106,7 +104,6 @@ export const downloadHistoryPdf = async ({
   pointsBySensor,
   alertCm,
   dangerCm,
-  note,
 }: HistoryPdfOptions) => {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
@@ -129,9 +126,8 @@ export const downloadHistoryPdf = async ({
     22,
     { align: "right" },
   );
-  if (note) doc.text(note, margin, 27);
 
-  const chartTop = note ? 31 : 27;
+  const chartTop = 27;
   const chartHeight = (contentWidth * CHART_HEIGHT_PX) / CHART_WIDTH_PX;
   doc.addImage(
     renderChartImage(pointsBySensor, period, alertCm, dangerCm),

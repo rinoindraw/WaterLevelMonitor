@@ -110,27 +110,6 @@ export const bucketPoints = (
     );
 };
 
-// Awal jendela `count` bucket terakhir, yang berakhir di bucket tempat
-// `anchorTime` berada. Selalu jatuh di batas bucket, jadi bucket tertua di
-// jendela itu lengkap.
-export const getRecentBucketsStart = (
-  anchorTime: number,
-  period: Exclude<HistoryPeriod, "raw">,
-  count: number,
-) => {
-  const date = new Date(anchorTime);
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const day = date.getDate();
-  if (period === "day") {
-    return new Date(year, month, day, date.getHours() - count + 1).getTime();
-  }
-  if (period === "month") {
-    return new Date(year, month, day - count + 1).getTime();
-  }
-  return new Date(year, month - count + 1, 1).getTime();
-};
-
 export const formatBucketTime = (time: number, period: HistoryPeriod) =>
   new Date(time).toLocaleString(
     "id-ID",
