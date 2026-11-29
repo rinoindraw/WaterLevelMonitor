@@ -56,6 +56,13 @@ export const SNAPSHOT_SETTLE_MS = 1000;
 export const CONNECTION_TIMEOUT_MS = 10000;
 
 // ===== [CONFIG] Riwayat (grafik historis) =====
+// [NEW] Node yang dibaca grafik & tabel riwayat. "history" = tulisan ESP32;
+// "history_simulasi" = data buatan (22–29 Nov 2026) + salinan asli 4 Okt
+// + kiriman ESP32 sesudahnya (field "sumber": "asli").
+// Label "(Simulasi)" di judul, CSV, dan PDF mengikuti nilai ini.
+export const HISTORY_NODE: string = "history_simulasi";
+export const HISTORY_LABEL =
+  HISTORY_NODE === "history" ? "" : " (Berisi Data Simulasi)";
 // [NEW] Jumlah titik per sensor yang ditarik dari /history dalam satu halaman.
 // Pada interval 30 detik, 1000 titik ≈ 8,3 jam. Makin besar makin sedikit
 // klik "Muat data lebih lama", tapi makin berat tiap unduhan.

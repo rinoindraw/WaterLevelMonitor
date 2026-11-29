@@ -1,5 +1,9 @@
 import type { HistoryPoint } from "../../services/History/HistoryService";
-import { SENSORS, type SensorId } from "../../utils/constants/MonitorConstants";
+import {
+  HISTORY_LABEL,
+  SENSORS,
+  type SensorId,
+} from "../../utils/constants/MonitorConstants";
 import { bucketPoints, type HistoryPeriod } from "./HistoryRange";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -45,7 +49,7 @@ export const buildExportTable = (
 
   const columnsPerSensor = period === "raw" ? 2 : 3;
   const header = [
-    "Waktu",
+    `Waktu${HISTORY_LABEL}`,
     ...SENSORS.flatMap((sensor) =>
       period === "raw"
         ? [`${sensor.name} (cm)`, `${sensor.name} Status`]

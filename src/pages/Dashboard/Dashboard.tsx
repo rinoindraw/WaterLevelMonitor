@@ -11,7 +11,11 @@ import {
 import { UseHistoryPages } from "../../hooks/History/UseHistoryPages"; // [NEW]
 import type { ConnectionState } from "../../hooks/Sensor/UseSensorRealtime";
 import { UseSensorStore } from "../../stores/Sensor/SensorStore";
-import { HISTORY_PAGE_SIZE, SENSORS } from "../../utils/constants/MonitorConstants";
+import {
+  HISTORY_LABEL,
+  HISTORY_PAGE_SIZE,
+  SENSORS,
+} from "../../utils/constants/MonitorConstants";
 import DashboardHistoryChart from "./components/DashboardHistoryChart/DashboardHistoryChart"; // [NEW]
 import DashboardHistoryTable from "./components/DashboardHistoryTable/DashboardHistoryTable"; // [NEW]
 import DashboardObjectProfile from "./components/DashboardObjectProfile/DashboardObjectProfile";
@@ -106,7 +110,7 @@ const Dashboard = ({ connection }: DashboardProps) => {
           {/* Row 3: riwayat data (Raw), difilter dari tanggal – sampai tanggal,
               disusul tabelnya */}
           <DashboardHistoryChart
-            title="Riwayat Data"
+            title={`Riwayat Data${HISTORY_LABEL}`}
             period="raw"
             history={rawHistory}
             filter={
@@ -125,7 +129,7 @@ const Dashboard = ({ connection }: DashboardProps) => {
           {/* Row 4: riwayat rata-rata per jam / hari / bulan, dari yang
               terbaru, disusul tabelnya */}
           <DashboardHistoryChart
-            title="Riwayat Rata-rata"
+            title={`Riwayat Rata-rata${HISTORY_LABEL}`}
             period={averagePeriod}
             history={averageHistory}
             filter={

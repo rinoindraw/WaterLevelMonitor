@@ -21,6 +21,8 @@ import { UseThresholdStore } from "../../../../stores/Settings/ThresholdStore";
 import { HistoryService } from "../../../../services/History/HistoryService";
 import { UseHistoryPages } from "../../../../hooks/History/UseHistoryPages";
 import {
+  HISTORY_LABEL,
+  HISTORY_NODE,
   HISTORY_PDF_MAX_POINTS,
   HISTORY_TABLE_FETCH_SIZE,
   HISTORY_TABLE_PAGE_SIZE,
@@ -111,17 +113,18 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
       >;
       const scope =
         kind === "data" ? `${from ?? "awal"}_${to ?? "terbaru"}` : "semua";
-      const filename = `riwayat-${period}-${scope}.${format}`;
+      const filename = `${HISTORY_NODE === "history" ? "riwayat" : "riwayat-simulasi"}-${period}-${scope}.${format}`;
 
       if (format === "csv") {
         downloadCsv(filename, buildHistoryCsv(pointsBySensor, period));
       } else {
         await downloadHistoryPdf({
           filename,
-          title:
+          title: `${
             kind === "data"
               ? "Riwayat Data Tinggi Muka Air"
-              : "Riwayat Rata-rata Tinggi Muka Air",
+              : "Riwayat Rata-rata Tinggi Muka Air"
+          }${HISTORY_LABEL}`,
           subtitle:
             kind === "data"
               ? `Pembacaan apa adanya · ${from ?? "awal"} s/d ${to ?? "terbaru"}`
@@ -146,6 +149,7 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
         <div className={styles.heading}>
           <h2 className={styles.title}>
             {kind === "data" ? "Tabel Riwayat Data" : "Tabel Riwayat Rata-rata"}
+            {HISTORY_LABEL}
           </h2>
           <p className={styles.subtitle}>
             {periodOption.tableDescription} Maksimal {HISTORY_TABLE_PAGE_SIZE}{" "}

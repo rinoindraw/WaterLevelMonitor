@@ -9,6 +9,7 @@ import {
   startAt,
 } from "firebase/database";
 import {
+  HISTORY_NODE,
   HISTORY_PAGE_SIZE,
   type SensorId,
   type SensorStatus,
@@ -52,7 +53,7 @@ export const HistoryService = {
   ): Promise<HistoryPoint[]> => {
     const snapshot = await get(
       query(
-        ref(database, `history/${sensorId}`),
+        ref(database, `${HISTORY_NODE}/${sensorId}`),
         orderByKey(),
         startAt(String(Math.max(startMs, MIN_EPOCH_MS))),
         endAt(String(endMs)),
