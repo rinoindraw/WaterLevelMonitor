@@ -48,6 +48,7 @@ export const buildExportTable = (
 
   const columnsPerSensor = period === "raw" ? 2 : 3;
   const header = [
+    "Waktu",
     ...SENSORS.flatMap((sensor) =>
       period === "raw"
         ? [`${sensor.name} (cm)`, `${sensor.name} Status`]
