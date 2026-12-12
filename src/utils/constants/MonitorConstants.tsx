@@ -56,13 +56,9 @@ export const SNAPSHOT_SETTLE_MS = 1000;
 export const CONNECTION_TIMEOUT_MS = 10000;
 
 // ===== [CONFIG] Riwayat (grafik historis) =====
-// [NEW] Node yang dibaca grafik & tabel riwayat. "history" = tulisan ESP32;
-// "history_simulasi" = data buatan (22–29 Nov 2026) + salinan asli 4 Okt
-// + kiriman ESP32 sesudahnya (field "sumber": "asli").
-// Label "(Simulasi)" di judul, CSV, dan PDF mengikuti nilai ini.
-export const HISTORY_NODE: string = "history_simulasi";
-export const HISTORY_LABEL =
-  HISTORY_NODE === "history" ? "" : " (Berisi Data Simulasi)";
+// Node yang dibaca grafik & tabel riwayat
+export const HISTORY_NODE = "history_simulasi";
+
 // [NEW] Jumlah titik per sensor yang ditarik dari /history dalam satu halaman.
 // Pada interval 30 detik, 1000 titik ≈ 8,3 jam. Makin besar makin sedikit
 // klik "Muat data lebih lama", tapi makin berat tiap unduhan.
@@ -192,6 +188,12 @@ export const MAP_TILE_ATTRIBUTION = "Tiles © Esri — Esri, HERE, Garmin, © Op
 // yang tidak terhalang. Sama dengan batas "Air" (spread < 5 cm) di bawah, jadi
 // begitu air dianggap tidak rata, minimal satu sensor pasti terangkat.
 export const OBJECT_ELEVATED_CM = 5;
+
+// [NEW] Anomali = tinggi air sebuah sensor NAIK setidaknya sebesar ini di
+// antara dua bacaan berurutan. Dicari di ANOMALY_WINDOW bacaan terakhir supaya
+// peringatannya tidak hilang pada bacaan berikutnya.
+export const ANOMALY_JUMP_CM = 15;
+export const ANOMALY_WINDOW = 5;
 
 // Label & deskripsi boleh memuat token yang diisi saat prediksi dibuat:
 //   {posisi}     sensor yang terangkat, mis. "kiri", "tengah dan kanan"

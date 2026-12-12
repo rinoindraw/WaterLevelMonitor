@@ -11,18 +11,16 @@ import {
 } from "../../../../helpers/History/HistoryExport";
 import { downloadHistoryPdf } from "../../../../helpers/History/HistoryPdf";
 import {
-  formatBucketTime,
   ALL_TIME_RANGE,
+  formatBucketTime,
   getDateRange,
   type HistoryPeriod,
 } from "../../../../helpers/History/HistoryRange";
-import { UseThresholdStore } from "../../../../stores/Settings/ThresholdStore";
-import { HistoryService } from "../../../../services/History/HistoryService";
 import { UseHistoryPages } from "../../../../hooks/History/UseHistoryPages";
+import { HistoryService } from "../../../../services/History/HistoryService";
+import { UseThresholdStore } from "../../../../stores/Settings/ThresholdStore";
 import {
   HISTORY_AVERAGE_PAGE_SIZE,
-  HISTORY_LABEL,
-  HISTORY_NODE,
   HISTORY_TABLE_FETCH_SIZE,
   HISTORY_TABLE_PAGE_SIZE,
   SENSORS,
@@ -107,7 +105,7 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
         return;
       }
       const scope = `${from ?? "awal"}_${to ?? "terbaru"}`;
-      const filename = `${HISTORY_NODE === "history" ? "riwayat" : "riwayat-simulasi"}-${period}-${scope}.${format}`;
+      const filename = `${"riwayat"}-${period}-${scope}.${format}`;
 
       if (format === "csv") {
         downloadCsv(filename, buildHistoryCsv(pointsBySensor, period));
@@ -118,7 +116,7 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
             kind === "data"
               ? "Riwayat Data Tinggi Muka Air"
               : "Riwayat Rata-rata Tinggi Muka Air"
-          }${HISTORY_LABEL}`,
+          }`, // [CHANGED]
           subtitle:
             kind === "data"
               ? `Pembacaan apa adanya · ${from ?? "awal"} s/d ${to ?? "terbaru"}`
@@ -142,11 +140,10 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
         <div className={styles.heading}>
           <h2 className={styles.title}>
             {kind === "data" ? "Tabel Riwayat Data" : "Tabel Riwayat Rata-rata"}
-            {HISTORY_LABEL}
           </h2>
           <p className={styles.subtitle}>
-            {periodOption.tableDescription} Maksimal {pageSize}{" "}
-            baris per halaman.
+            {periodOption.tableDescription} Maksimal {pageSize} baris per
+            halaman.
           </p>
         </div>
 
@@ -191,9 +188,7 @@ const DashboardHistoryTable = ({ kind }: DashboardHistoryTableProps) => {
               <tr key={row.time}>
                 {/* Nomor berlanjut antar halaman: halaman 2 mulai dari 21 */}
                 <td className={styles.numberCell}>
-                  {(table.pageNumber - 1) * pageSize +
-                    rowIndex +
-                    1}
+                  {(table.pageNumber - 1) * pageSize + rowIndex + 1}
                 </td>
                 <td className={styles.timeCell}>
                   {formatBucketTime(row.time, period)}

@@ -1,6 +1,5 @@
 import type { HistoryPoint } from "../../services/History/HistoryService";
 import {
-  HISTORY_LABEL,
   SENSORS,
   type SensorId,
 } from "../../utils/constants/MonitorConstants";
@@ -49,7 +48,6 @@ export const buildExportTable = (
 
   const columnsPerSensor = period === "raw" ? 2 : 3;
   const header = [
-    `Waktu${HISTORY_LABEL}`,
     ...SENSORS.flatMap((sensor) =>
       period === "raw"
         ? [`${sensor.name} (cm)`, `${sensor.name} Status`]
@@ -65,8 +63,7 @@ export const buildExportTable = (
     .map(([time, row]) => [
       formatCsvTime(time),
       ...SENSORS.flatMap(
-        (sensor) =>
-          row[sensor.id] ?? Array<string>(columnsPerSensor).fill(""),
+        (sensor) => row[sensor.id] ?? Array<string>(columnsPerSensor).fill(""),
       ),
     ]);
 

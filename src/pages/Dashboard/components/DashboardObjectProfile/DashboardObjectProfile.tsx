@@ -2,7 +2,10 @@ import type { EChartsOption, MarkLineComponentOption } from "echarts";
 import { useMemo } from "react";
 import EChart from "../../../../components/EChart/EChart";
 import { getChartTheme } from "../../../../helpers/Chart/ChartTheme";
-import { predictObject } from "../../../../helpers/ObjectPrediction/ObjectPredictionHelpers";
+import {
+  detectAnomaly,
+  predictObject,
+} from "../../../../helpers/ObjectPrediction/ObjectPredictionHelpers";
 import type { SensorSample } from "../../../../stores/Sensor/SensorStore";
 import { UseThresholdStore } from "../../../../stores/Settings/ThresholdStore";
 import { UseThemeStore } from "../../../../stores/Theme/ThemeStore";
@@ -144,7 +147,7 @@ const DashboardObjectProfile = ({ samples }: DashboardObjectProfileProps) => {
   const values = heights.filter((height): height is number => height !== null);
   const peakCm = hasAllReadings ? Math.max(...values) : null;
   const spreadCm = hasAllReadings ? Math.max(...values) - Math.min(...values) : null;
-  const prediction = predictObject(heights);
+  const prediction = detectAnomaly(samples) ?? predictObject(heights);
 
   return (
     <article className={styles.profileCard}>
